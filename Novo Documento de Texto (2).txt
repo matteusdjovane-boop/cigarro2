@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relatório Interativo: A Epidemia do Tabaco</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            height: 300px;
+            max-height: 350px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .tab-btn {
+            transition: all 0.3s ease;
+        }
+        .tab-btn.active {
+            border-color: #1D4ED8;
+            color: #1D4ED8;
+            font-weight: 600;
+        }
+        .tab-btn:not(.active) {
+            border-color: transparent;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <!-- Chosen Palette: Warm Neutral & Sober Accents (Fundo: bg-gray-50, Texto: text-gray-800, Cabeçalhos: text-blue-900, Destaques/Gráficos: #c23b22 (Vermelho Sóbrio), #3a5f7e (Azul Sóbrio)) -->
+    <!-- Application Structure Plan: A estrutura de SPA temática permite ao usuário navegar por seções lógicas: 'Início' (impacto imediato), 'Panorama Global' (dados quantitativos com gráficos), 'Riscos e Impactos' (dados qualitativos organizados em abas interativas), 'Vozes Reais' (impacto humano com um carrossel de citações) e 'Soluções' (ações). Esta arquitetura, apoiada por uma navegação fixa no cabeçalho, transforma o relatório linear em uma ferramenta de exploração não-linear, melhorando a usabilidade e a retenção da informação. A escolha de abas para 'Riscos' e um carrossel para 'Vozes' condensa informações densas e engaja ativamente o usuário. -->
+    <!-- Visualization & Content Choices: 1) Mortes Anuais (Report) -> Goal: Informar proporção -> Viz: Gráfico de Rosca (Chart.js) -> Interaction: Tooltip -> Justification: Mostra claramente a divisão 'Direto' vs 'Passivo'. 2) Distribuição de Usuários (Report) -> Goal: Comparar geografia -> Viz: Gráfico de Pizza (Chart.js) -> Interaction: Tooltip -> Justification: Visualiza a esmagadora maioria em países de média/baixa renda. 3) Riscos Clínicos/Custo (Report Text) -> Goal: Organizar texto denso -> Method: Abas (JS/CSS) -> Interaction: Clique para trocar conteúdo -> Justification: Evita "parede de texto", segmenta informação. 4) Testemunhos (Report Text) -> Goal: Humanizar dados -> Method: Carrossel de Citações (JS/HTML) -> Interaction: Botões Próximo/Anterior -> Justification: Foca em uma história de cada vez, mais impactante. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <header class="sticky top-0 w-full bg-white shadow-md z-50">
+        <nav class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-center sm:justify-between h-16">
+                <div class="flex-shrink-0 hidden sm:block">
+                    <span class="text-xl font-bold text-blue-900">Impacto do Tabaco</span>
+                </div>
+                <div class="flex items-center justify-center flex-wrap space-x-4 sm:space-x-6">
+                    <a href="#inicio" class="nav-link px-2 py-1 text-gray-600 hover:text-blue-700 font-medium">Início</a>
+                    <a href="#panorama" class="nav-link px-2 py-1 text-gray-600 hover:text-blue-700 font-medium">Panorama</a>
+                    <a href="#riscos" class="nav-link px-2 py-1 text-gray-600 hover:text-blue-700 font-medium">Riscos</a>
+                    <a href="#vozes" class="nav-link px-2 py-1 text-gray-600 hover:text-blue-700 font-medium">Vozes</a>
+                    <a href="#solucoes" class="nav-link px-2 py-1 text-gray-600 hover:text-blue-700 font-medium">Soluções</a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section id="inicio" class="h-[70vh] sm:h-[80vh] flex flex-col items-center justify-center text-center bg-white px-4">
+            <div class="max-w-3xl">
+                <h1 class="text-4xl sm:text-5xl md:text-6xl font-bold text-blue-900 leading-tight">A Epidemia Global do Tabaco</h1>
+                <p class="mt-4 text-lg sm:text-2xl text-gray-600">Uma crise de saúde pública em números e vidas</p>
+                <div class="mt-12">
+                    <p class="text-3xl sm:text-4xl font-bold text-red-700">MAIS DE 8 MILHÕES</p>
+                    <p class="text-xl sm:text-2xl text-gray-700">de mortes a cada ano atribuíveis ao tabaco</p>
+                </div>
+                <a href="#panorama" class="mt-10 inline-block bg-blue-600 text-white font-bold py-3 px-8 rounded-lg shadow-lg hover:bg-blue-700 transition duration-300">Explore os Dados</a>
+            </div>
+        </section>
+
+        <section id="panorama" class="py-16 lg:py-24 bg-gray-100">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-3xl sm:text-4xl font-bold text-center text-blue-900 mb-4">Panorama Global</h2>
+                <p class="text-lg text-center text-gray-600 max-w-3xl mx-auto mb-12">
+                    Os números revelam a escala da dependência e o seu custo humano. Esta seção detalha as estatísticas mais críticas da OMS sobre quem usa tabaco e quem mais sofre com suas consequências.
+                </p>
+                
+                <div class="grid md:grid-cols-2 gap-12 items-center">
+                    <div class="flex flex-col items-center">
+                        <h3 class="text-2xl font-semibold text-gray-900 mb-3 text-center">Mortes Anuais por Tipo</h3>
+                        <div class="chart-container">
+                            <canvas id="mortesChart"></canvas>
+                        </div>
+                        <p class="mt-4 text-center text-gray-600 max-w-sm">
+                            Quase 1.3 milhão de mortes anuais são de não-fumantes expostos ao fumo passivo.
+                        </p>
+                    </div>
+                    
+                    <div class="flex flex-col items-center">
+                        <h3 class="text-2xl font-semibold text-gray-900 mb-3 text-center">Onde Vivem os Usuários</h3>
+                        <div class="chart-container">
+                            <canvas id="usuariosChart"></canvas>
+                        </div>
+                        <p class="mt-4 text-center text-gray-600 max-w-sm">
+                            Mais de 80% dos 1.3 bilhão de usuários de tabaco vivem em países de renda média ou baixa.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="max-w-3xl mx-auto mt-16 bg-white p-6 sm:p-8 rounded-xl shadow-lg border border-blue-200">
+                    <h3 class="text-2xl font-bold text-blue-900 text-center mb-3">A Nova Onda: Vaping entre Jovens</h3>
+                    <p class="text-5xl sm:text-6xl font-bold text-blue-600 text-center mb-2">&gt;15 Milhões</p>
+                    <p class="text-lg text-gray-700 text-center">
+                        de adolescentes (13-15 anos) usam e-cigarettes globalmente, sinalizando uma nova onda de dependência de nicotina (OMS/Reuters).
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section id="riscos" class="py-16 lg:py-24 bg-white">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-3xl sm:text-4xl font-bold text-center text-blue-900 mb-4">Riscos e Impactos</h2>
+                <p class="text-lg text-center text-gray-600 max-w-3xl mx-auto mb-12">
+                    O consumo de tabaco afeta quase todos os órgãos do corpo. Esta seção detalha os principais riscos à saúde, o perigo do fumo passivo, o impacto específico em cérebros jovens e o custo econômico global.
+                </p>
+
+                <div class="max-w-4xl mx-auto">
+                    <div class="flex flex-wrap justify-center border-b border-gray-300 mb-8">
+                        <button class="tab-btn active text-lg py-3 px-4 sm:px-6 border-b-2" data-target="tab-riscos">Riscos à Saúde</button>
+                        <button class="tab-btn text-lg py-3 px-4 sm:px-6 border-b-2" data-target="tab-passivo">Fumo Passivo</button>
+                        <button class="tab-btn text-lg py-3 px-4 sm:px-6 border-b-2" data-target="tab-jovens">Impacto nos Jovens</button>
+                        <button class="tab-btn text-lg py-3 px-4 sm:px-6 border-b-2" data-target="tab-custo">Custo Econômico</button>
+                    </div>
+
+                    <div id="tab-riscos" class="tab-content active p-4">
+                        <h3 class="text-2xl font-semibold text-gray-900 mb-4">Dependência e Doenças Crônicas</h3>
+                        <p class="text-gray-700 mb-4">A nicotina é altamente viciante, criando dependência física e comportamental. O tabaco é um fator causal direto para múltiplos tipos de câncer (pulmão, laringe, pâncreas, bexiga, etc.), doenças cardiovasculares (infarto, AVC) e doenças respiratórias crônicas (DPOC, enfisema).</p>
+                        <ul class="list-disc list-inside text-gray-700 space-y-2">
+                            <li>Fumantes de longa data perdem, em média, 10 anos de vida.</li>
+                            <li>Causa complicações na gravidez e afeta o desenvolvimento infantil.</li>
+                        </ul>
+                    </div>
+
+                    <div id="tab-passivo" class="tab-content p-4">
+                        <h3 class="text-2xl font-semibold text-gray-900 mb-4">Não Existe Exposição Segura</h3>
+                        <p class="text-gray-700 mb-4">Crianças e não-fumantes expostos ao fumo passivo têm risco aumentado de doenças respiratórias, otites, asma agravada e morte prematura. A OMS afirma que não existe nível seguro de exposição ao fumo passivo.</p>
+                    </div>
+
+                    <div id="tab-jovens" class="tab-content p-4">
+                        <h3 class="text-2xl font-semibold text-gray-900 mb-4">Vulnerabilidade Cerebral</h3>
+                        <p class="text-gray-700 mb-4">O cérebro em desenvolvimento (adolescentes) é especialmente suscetível à nicotina. Isso pode causar efeitos duradouros na atenção, memória e aumentar a predisposição a dependências futuras. Produtos como vapes atraem jovens com sabores e marketing agressivo.</p>
+                    </div>
+
+                    <div id="tab-custo" class="tab-content p-4">
+                        <h3 class="text-2xl font-semibold text-gray-900 mb-4">Uma Carga para a Sociedade</h3>
+                        <p class="text-gray-700 mb-4">A carga econômica global do tabagismo soma trilhões de dólares anualmente. Isso inclui custos diretos com saúde para tratar doenças causadas pelo tabaco e custos indiretos, como a perda de produtividade devido a doenças e mortes prematuras.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="vozes" class="py-16 lg:py-24 bg-blue-900 text-white">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-3xl sm:text-4xl font-bold text-center mb-4">Vozes Reais</h2>
+                <p class="text-lg text-center text-blue-100 max-w-3xl mx-auto mb-12">
+                    Por trás das estatísticas, existem histórias de luta, arrependimento e resiliência. Os depoimentos a seguir refletem temas reais documentados em campanhas de saúde pública, como a "Tips From Former Smokers" (CDC) e reportagens.
+                </p>
+
+                <div class="relative max-w-2xl mx-auto bg-white text-gray-800 rounded-xl shadow-2xl p-8 sm:p-12 min-h-[280px] flex flex-col justify-center">
+                    <blockquote class="text-center">
+                        <p id="quote-text" class="text-xl sm:text-2xl italic font-medium">"Eu tentei parar mais de vinte vezes. Cada recaída era uma sensação horrível de que eu nunca mais conseguiria o controlo da minha vida."</p>
+                    </blockquote>
+                    <p id="quote-theme" class="mt-6 text-center text-lg font-semibold text-blue-700">(Tema: Tentativas Repetidas e Frustração)</p>
+
+                    <button id="prev-quote" class="absolute left-2 sm:-left-12 top-1/2 -translate-y-1/2 bg-white text-blue-700 rounded-full h-12 w-12 flex items-center justify-center shadow-lg hover:bg-gray-100 transition">
+                        <span class="text-2xl font-bold">&#8592;</span>
+                    </button>
+                    <button id="next-quote" class="absolute right-2 sm:-right-12 top-1/2 -translate-y-1/2 bg-white text-blue-700 rounded-full h-12 w-12 flex items-center justify-center shadow-lg hover:bg-gray-100 transition">
+                        <span class="text-2xl font-bold">&#8594;</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="solucoes" class="py-16 lg:py-24 bg-gray-50">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-3xl sm:text-4xl font-bold text-center text-blue-900 mb-4">Soluções e Caminhos</h2>
+                <p class="text-lg text-center text-gray-600 max-w-3xl mx-auto mb-12">
+                    A epidemia do tabaco é reversível. A OMS recomenda uma combinação de políticas públicas robustas e apoio direto a quem deseja parar de fumar.
+                </p>
+
+                <div class="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+                    <div class="bg-white p-8 rounded-lg shadow-lg border border-gray-200">
+                        <h3 class="text-2xl font-semibold text-gray-900 mb-4">Políticas Públicas Eficazes</h3>
+                        <p class="text-gray-700 mb-4">Medidas comprovadas que reduzem a prevalência do tabagismo:</p>
+                        <ul class="list-disc list-inside text-gray-700 space-y-2">
+                            <li>Tributos altos sobre produtos de tabaco.</li>
+                            <li>Embalagens genéricas e com advertências gráficas.</li>
+                            <li>Controle total de publicidade e patrocínio.</li>
+                            <li>Ambientes 100% livres de fumo.</li>
+                            <li>Oferta de serviços de cessação.</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="bg-white p-8 rounded-lg shadow-lg border border-gray-200">
+                        <h3 class="text-2xl font-semibold text-gray-900 mb-4">Apoio para Quem Quer Parar</h3>
+                        <p class="text-gray-700 mb-4">O apoio profissional aumenta drasticamente as chances de sucesso. A combinação mais eficaz inclui:</p>
+                        <ul class="list-disc list-inside text-gray-700 space-y-2">
+                            <li>Terapia comportamental (aconselhamento).</li>
+                            <li>Terapias de reposição de nicotina (NRT).</li>
+                            <li>Medicamentos (bupropiona, vareniclina, onde indicados).</li>
+                            <li>Linhas de apoio telefônicas e programas locais (como os oferecidos pelo SUS no Brasil).</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-gray-900 text-gray-400 py-8">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p>&copy; 2025 Relatório Interativo. Criado para visualização de dados.</p>
+            <p class="text-sm mt-1">Fontes de dados: OMS, PAHO, Reuters, CDC.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const chartColors = {
+                red: '#c23b22',
+                blue: '#3a5f7e',
+                gray: '#9ca3af',
+                lightRed: '#f87171',
+                lightBlue: '#60a5fa'
+            };
+
+            const mortesData = {
+                labels: ['Consumo Direto', 'Fumo Passivo'],
+                datasets: [{
+                    label: 'Mortes por Ano (em milhões)',
+                    data: [7, 1.3],
+                    backgroundColor: [
+                        chartColors.red,
+                        chartColors.gray
+                    ],
+                    borderColor: '#ffffff',
+                    borderWidth: 2
+                }]
+            };
+
+            const ctxMortes = document.getElementById('mortesChart');
+            if (ctxMortes) {
+                new Chart(ctxMortes.getContext('2d'), {
+                    type: 'doughnut',
+                    data: mortesData,
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    font: {
+                                        size: 14,
+                                        family: 'Inter'
+                                    }
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        if (context.parsed !== null) {
+                                            label += context.parsed + ' milhões';
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            const usuariosData = {
+                labels: ['Países de Renda Média/Baixa', 'Restante do Mundo'],
+                datasets: [{
+                    label: '% de Usuários',
+                    data: [80, 20],
+                    backgroundColor: [
+                        chartColors.blue,
+                        chartColors.gray
+                    ],
+                    borderColor: '#ffffff',
+                    borderWidth: 2
+                }]
+            };
+
+            const ctxUsuarios = document.getElementById('usuariosChart');
+            if (ctxUsuarios) {
+                new Chart(ctxUsuarios.getContext('2d'), {
+                    type: 'pie',
+                    data: usuariosData,
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    font: {
+                                        size: 14,
+                                        family: 'Inter'
+                                    }
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        if (context.parsed !== null) {
+                                            label += context.parsed + '%';
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            const tabs = document.querySelectorAll('.tab-btn');
+            const contents = document.querySelectorAll('.tab-content');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const target = document.getElementById(tab.dataset.target);
+
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+
+                    contents.forEach(c => c.classList.remove('active'));
+                    if (target) {
+                        target.classList.add('active');
+                    }
+                });
+            });
+
+            const quotes = [
+                {
+                    text: "Eu tentei parar mais de vinte vezes. Cada recaída era uma sensação horrível de que eu nunca mais conseguiria o controlo da minha vida.",
+                    theme: "(Tema: Tentativas Repetidas e Frustração)"
+                },
+                {
+                    text: "Eu sentia vergonha de acender um cigarro em público. A ansiedade só diminuía com a nicotina, mas a vergonha só aumentava.",
+                    theme: "(Tema: Medo e Estigma Social)"
+                },
+                {
+                    text: "Após a cirurgia, dependo de oxigénio para fazer tarefas básicas. Se eu pudesse voltar no tempo, teria parado no primeiro dia.",
+                    theme: "(Tema: Consequências Físicas Visíveis / Arrependimento)"
+                }
+            ];
+            
+            let currentQuoteIndex = 0;
+            const quoteTextEl = document.getElementById('quote-text');
+            const quoteThemeEl = document.getElementById('quote-theme');
+            const nextQuoteBtn = document.getElementById('next-quote');
+            const prevQuoteBtn = document.getElementById('prev-quote');
+
+            function showQuote(index) {
+                if (!quoteTextEl || !quoteThemeEl) return;
+                const quote = quotes[index];
+                quoteTextEl.textContent = quote.text;
+                quoteThemeEl.textContent = quote.theme;
+            }
+
+            if (nextQuoteBtn) {
+                nextQuoteBtn.addEventListener('click', () => {
+                    currentQuoteIndex = (currentQuoteIndex + 1) % quotes.length;
+                    showQuote(currentQuoteIndex);
+                });
+            }
+
+            if (prevQuoteBtn) {
+                prevQuoteBtn.addEventListener('click', () => {
+                    currentQuoteIndex = (currentQuoteIndex - 1 + quotes.length) % quotes.length;
+                    showQuote(currentQuoteIndex);
+                });
+            }
+            
+            showQuote(0);
+
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    const href = this.getAttribute('href');
+                    if (href.length > 1) {
+                        e.preventDefault();
+                        const targetId = href.substring(1);
+                        const targetElement = document.getElementById(targetId);
+                        if (targetElement) {
+                            targetElement.scrollIntoView({
+                                behavior: 'smooth'
+                            });
+                        }
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
